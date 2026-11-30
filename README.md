@@ -854,7 +854,7 @@ Prepared the technical PDF documents for the RAG pipeline by loading documents, 
 
 The chunk-size and overlap experiments helped determine a suitable configuration for document retrieval.
 
-### Check Your Understanding — Member 01
+### Check Your Understanding —  Rafi Haider
 
 #### Q1. Why does RAG beat pasting all documents into the system prompt?
 
@@ -942,7 +942,7 @@ Implemented and compared retrieval approaches, including Dense Search, BM25, and
 
 The RAG pipeline then used retrieved passages to generate answers, format responses as JSON, and validate source citations.
 
-### Check Your Understanding — Member 02
+### Check Your Understanding — Muhammad Bilal
 
 #### Q1. Why does RAG beat pasting all documents into the system prompt?
 
@@ -1024,7 +1024,7 @@ Created and evaluated the labelled question set. Compared Dense Search, BM25, an
 
 Analyzed the three worst errors, tested fixes, and documented the results.
 
-### Check Your Understanding — Member 03
+### Check Your Understanding — Khuzaima Ahmad
 
 #### Q1. Why does RAG beat pasting all documents into the system prompt?
 
