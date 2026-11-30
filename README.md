@@ -670,3 +670,467 @@ Our structured prompt achieved 100% valid JSON, 100% scope accuracy, and 94.44% 
 The evaluation also identified limitations in exact phrase matching and highlighted the need to prevent unsupported technical assumptions.
 
 Overall, this lab provided a foundation for developing a more reliable AI assistant. In Week 10, our next objective is to integrate RAG using real ESP32-S3-CAM, OpenCV, HC-SR04, and TB6612FNG documentation.
+
+# Week 10 — Retrieval-Augmented Generation (RAG)
+
+## Project Information
+
+- **Project Title:** AI-Based Mini Autonomous Car Using ESP32-S3
+- **Course:** Introduction to Applied AI
+- **Semester:** BS 8th Semester
+- **Department:** Electronics
+- **Week:** 10 — Retrieval-Augmented Generation (RAG)
+- **Instructor:** Dr. Faiz Ahmad
+
+---
+
+## Project Overview
+
+This project focuses on developing an AI-Based Mini Autonomous Car using ESP32-S3, sensors, computer vision, and motor control.
+
+In Week 10, we implemented a Retrieval-Augmented Generation (RAG) system that retrieves information from technical documents and generates document-grounded answers using a Large Language Model (LLM).
+
+The system retrieves relevant technical passages, generates answers with source citations, and refuses questions when the required information is unavailable in the documents.
+
+---
+
+## Team Members and Contributions
+
+| No. | Team Member | Assigned Parts |
+|---|---|---|
+| 1 | Rafi Haider | Parts 1 & 2 |
+| 2 | Muhammed Bilal | Parts 3 & 4 |
+| 3 | Khuzaima Ahmad | Parts 5 & 6 |
+
+---
+
+## Documents Used
+
+We used four technical PDF documents:
+
+1. ESP32-S3 Datasheet
+2. OpenCV Computer Vision Document
+3. HC-SR04 Ultrasonic Sensor Datasheet
+4. TB6612FNG Motor Driver Datasheet
+
+---
+
+## Dataset and Document Statistics
+
+| Measurement | Result |
+|---|---:|
+| Total PDF documents | 4 |
+| Total pages | 43 |
+| Pages with almost no extracted text | 0 |
+| Total chunks | 102 |
+| Selected chunk size | 800 characters |
+| Selected overlap | 160 characters |
+| Minimum chunk length | 83 characters |
+| Maximum chunk length | 800 characters |
+| Average chunk length | 668.59 characters |
+| Median chunk length | 800 characters |
+
+---
+
+## RAG Pipeline
+
+1. Load technical PDF documents.
+2. Extract text from PDF pages.
+3. Inspect extracted text.
+4. Divide documents into chunks.
+5. Generate embeddings.
+6. Compare Dense Search, BM25, and Hybrid Search.
+7. Retrieve relevant passages.
+8. Generate answers using an LLM.
+9. Format responses as JSON.
+10. Validate facts and source citations.
+11. Refuse unanswerable questions.
+12. Evaluate retrieval and generation performance.
+
+---
+
+## Chunk Size Experiment
+
+| Chunk Size | Overlap | Total Chunks | Recall@2 | MRR |
+|---:|---:|---:|---:|---:|
+| 300 | 60 | 260 | 0.857 | 0.857 |
+| 800 | 160 | 102 | 0.893 | 0.875 |
+| 1500 | 300 | 64 | 0.893 | 0.839 |
+
+### Selected Configuration
+
+We selected **800 characters with 160 characters overlap** because it achieved the highest MRR (0.875) and tied for the highest Recall@2 (0.893).
+
+---
+
+## Embeddings
+
+- **Embedding model:** MiniLM
+- **Embedding dimensions:** 384
+- **Total chunks:** 102
+
+Embeddings convert text chunks into numerical vectors that allow semantic similarity search.
+
+---
+
+## Retrieval Evaluation
+
+We compared three retrieval approaches:
+
+| Method | Recall@4 | MRR |
+|---|---:|---:|
+| Dense Search | 0.821 | 0.756 |
+| BM25 | 0.964 | 0.946 |
+| Hybrid Search | 0.929 | 0.884 |
+
+### Best Retrieval Method
+
+**BM25** achieved the best retrieval performance.
+
+- Recall@4: 0.964
+- MRR: 0.946
+
+---
+
+## Generation Evaluation
+
+We evaluated the RAG system using 32 questions.
+
+| Metric | Result |
+|---|---:|
+| Total questions | 32 |
+| Answerable questions | 28 |
+| Unanswerable questions | 4 |
+| Valid JSON output | 32/32 (100%) |
+| Fact accuracy | 19/28 (67.9%) |
+| Correct-source citations | 22/28 (78.6%) |
+| Correct refusals | 4/4 (100%) |
+
+### Results
+
+The system generated valid JSON responses for all 32 questions and correctly refused all four unanswerable questions.
+
+However, fact accuracy and citation accuracy still require improvement.
+
+---
+
+## Error Analysis
+
+Three incorrect answers were analyzed.
+
+| Question | Failure Type | Fix Attempted | Result |
+|---|---|---|---|
+| What is the working voltage of the HC-SR04? | Generation failure | Increased retrieval k and improved prompt | Correct answer generated, but validation failed |
+| What is the working current of the HC-SR04? | Generation failure | Increased k and improved prompt | Model refused; correct information and citation were missing |
+| What is the maximum measuring range of the HC-SR04? | Generation failure | Increased k and improved prompt | Correct answer generated, but validation failed |
+
+### Main Failure Type
+
+Generation failure dominated our analyzed errors. In some cases, the correct information was retrieved, but the model did not generate or validate the correct answer and citation.
+
+---
+
+# Individual Team Member Sections
+
+## Member 01 — Rafi Haider
+
+### Assigned Parts
+
+**Parts 1 & 2**
+
+### Responsibilities
+
+- Document loading
+- PDF text extraction
+- Document inspection
+- Text chunking
+- Chunk-size configuration
+- Overlap configuration
+- Chunk analysis
+
+### Work Completed
+
+Prepared the technical PDF documents for the RAG pipeline by loading documents, extracting text, inspecting the extracted content, and dividing the documents into chunks.
+
+The chunk-size and overlap experiments helped determine a suitable configuration for document retrieval.
+
+### Check Your Understanding — Member 01
+
+#### Q1. Why does RAG beat pasting all documents into the system prompt?
+
+**Answer:**
+
+RAG retrieves only relevant passages for each question. This reduces unnecessary context, saves tokens, supports larger document collections, and helps generate answers based on specific documents.
+
+#### Q2. How much memory do 384-dimensional float32 embeddings for 50,000 chunks need?
+
+Each float32 value requires 4 bytes.
+
+Memory calculation:
+
+50,000 × 384 × 4 = 76,800,000 bytes
+
+**Answer:** Approximately 76.8 MB or 73.24 MiB.
+
+#### Q3. A term appears in 1 of 1,000 chunks. Compute its BM25 IDF.
+
+Using the BM25 IDF formula:
+
+IDF = ln((N - n + 0.5) / (n + 0.5) + 1)
+
+Where:
+
+- N = 1000
+- n = 1
+
+IDF = ln((999.5 / 1.5) + 1)
+
+IDF ≈ 6.503
+
+**Answer:** Approximately 6.503.
+
+#### Q4. Gold passage ranks for five questions: 2, 1, not retrieved, 4, 1. Compute Recall@3 and MRR.
+
+The gold passage appears in the top three for three questions.
+
+Recall@3 = 3 / 5 = 0.60
+
+For MRR:
+
+MRR = (1/2 + 1 + 0 + 1/4 + 1) / 5
+
+MRR = 2.75 / 5 = 0.55
+
+**Answer:**
+
+- Recall@3 = 60%
+- MRR = 0.55
+
+#### Q5. An answer is wrong but its gold passage was ranked first. Do you fix retrieval or generation?
+
+**Answer:**
+
+This is a generation failure because the correct passage was retrieved at rank one. We should improve the generation prompt, context handling, or answer-generation process rather than the retrieval system.
+
+#### Q6. Why should permissions be enforced by filtering the search, not by instructions in the prompt?
+
+**Answer:**
+
+Search filtering prevents unauthorized documents from entering the LLM context. Prompt instructions alone are not a reliable security control because the model may expose information it has already received. Access control should be enforced before retrieved content reaches the LLM.
+
+---
+
+## Member 02 — Muhammed Bilal
+
+### Assigned Parts
+
+**Parts 3 & 4**
+
+### Responsibilities
+
+- Dense embeddings
+- BM25
+- Hybrid retrieval
+- ChromaDB
+- RAG answer generation
+- JSON formatting
+- Citation validation
+
+### Work Completed
+
+Implemented and compared retrieval approaches, including Dense Search, BM25, and Hybrid Search. The retrieval pipeline was used to find relevant passages from the indexed technical documents.
+
+The RAG pipeline then used retrieved passages to generate answers, format responses as JSON, and validate source citations.
+
+### Check Your Understanding — Member 02
+
+#### Q1. Why does RAG beat pasting all documents into the system prompt?
+
+**Answer:**
+
+RAG searches the document collection and provides the model with only relevant passages. It saves tokens, reduces unnecessary context, supports larger document collections, and allows answers to be grounded in source documents.
+
+#### Q2. How much memory do 384-dimensional float32 embeddings for 50,000 chunks need?
+
+Each float32 value requires 4 bytes.
+
+50,000 × 384 × 4 = 76,800,000 bytes
+
+**Answer:** 76.8 MB, approximately 73.24 MiB.
+
+#### Q3. A term appears in 1 of 1,000 chunks. Compute its BM25 IDF.
+
+IDF = ln((N - n + 0.5) / (n + 0.5) + 1)
+
+Substituting N = 1000 and n = 1:
+
+IDF = ln((999.5 / 1.5) + 1)
+
+IDF ≈ 6.503
+
+**Answer:** Approximately 6.503.
+
+#### Q4. Gold passage ranks for five questions: 2, 1, not retrieved, 4, 1. Compute Recall@3 and MRR.
+
+Recall@3:
+
+Recall@3 = 3 / 5 = 0.60
+
+MRR:
+
+MRR = (1/2 + 1 + 0 + 1/4 + 1) / 5
+
+MRR = 0.55
+
+**Answer:**
+
+- Recall@3 = 60%
+- MRR = 0.55
+
+#### Q5. An answer is wrong but its gold passage was ranked first. Do you fix retrieval or generation?
+
+**Answer:**
+
+We should fix generation. Retrieval already found the correct passage at rank one, but the model failed to generate the correct answer. The prompt and generation process should be improved.
+
+#### Q6. Why should permissions be enforced by filtering the search, not by instructions in the prompt?
+
+**Answer:**
+
+Filtering search results ensures that only authorized documents are retrieved. Prompt instructions are not sufficient security controls because unauthorized information could already be included in the model's context. Permissions should be enforced during retrieval.
+
+---
+
+## Member 03 — Khuzaima Ahmad
+
+### Assigned Parts
+
+**Parts 5 & 6**
+
+### Responsibilities
+
+- Evaluation questions
+- Recall@K
+- MRR
+- Generation evaluation
+- Error analysis
+- Testing fixes
+- README
+- Final documentation
+
+### Work Completed
+
+Created and evaluated the labelled question set. Compared Dense Search, BM25, and Hybrid Search. Evaluated chunk-size configurations, answer generation, citations, and refusals.
+
+Analyzed the three worst errors, tested fixes, and documented the results.
+
+### Check Your Understanding — Member 03
+
+#### Q1. Why does RAG beat pasting all documents into the system prompt?
+
+**Answer:**
+
+RAG retrieves relevant chunks instead of sending every document to the LLM. It reduces token usage, avoids unnecessary context, supports larger document collections, and helps provide source citations.
+
+#### Q2. How much memory do 384-dimensional float32 embeddings for 50,000 chunks need?
+
+Each float32 value uses 4 bytes.
+
+50,000 × 384 × 4 = 76,800,000 bytes
+
+**Answer:** 76.8 MB or approximately 73.24 MiB.
+
+#### Q3. A term appears in 1 of 1,000 chunks. Compute its BM25 IDF.
+
+IDF = ln((N - n + 0.5) / (n + 0.5) + 1)
+
+IDF = ln((999.5 / 1.5) + 1)
+
+IDF ≈ 6.503
+
+**Answer:** Approximately 6.503.
+
+#### Q4. Gold passage ranks for five questions: 2, 1, not retrieved, 4, 1. Compute Recall@3 and MRR.
+
+Recall@3:
+
+3 questions have the correct passage within the top three.
+
+Recall@3 = 3 / 5 = 0.60
+
+MRR:
+
+MRR = (0.5 + 1 + 0 + 0.25 + 1) / 5
+
+MRR = 0.55
+
+**Answer:**
+
+- Recall@3 = 60%
+- MRR = 0.55
+
+#### Q5. An answer is wrong but its gold passage was ranked first. Do you fix retrieval or generation?
+
+**Answer:**
+
+I would fix generation because retrieval already placed the correct passage at rank one. The failure occurred when the model generated the answer. Prompt engineering, context use, and output validation should be improved.
+
+#### Q6. Why should permissions be enforced by filtering the search, not by instructions in the prompt?
+
+**Answer:**
+
+Search filtering blocks unauthorized content before it reaches the LLM. Prompt instructions cannot guarantee that sensitive information will not be revealed. Access control must be applied during retrieval.
+
+---
+
+## Conclusion
+
+In Week 10, we successfully built and evaluated a RAG pipeline for our autonomous car technical documentation.
+
+Our experiments showed that:
+
+- BM25 achieved the best retrieval performance.
+- 800-character chunks with 160 characters overlap provided the best chunk-size configuration.
+- Valid JSON output was achieved for 100% of the questions.
+- Fact accuracy was 67.9%.
+- Correct-source citation accuracy was 78.6%.
+- Correct refusals were achieved for all unanswerable questions.
+
+Our main limitation was generation failure. Although retrieval was often successful, the model sometimes generated incorrect answers or failed citation validation.
+
+## Future Improvements
+
+- Improve fact accuracy.
+- Improve citation validation.
+- Strengthen generation prompts.
+- Investigate retrieval and generation errors separately.
+- Improve technical-document chunking.
+- Continue testing and evaluation.
+
+## Technologies Used
+
+- Python
+- Kaggle Notebooks
+- PDF Text Extraction
+- MiniLM Embeddings
+- Dense Search
+- BM25
+- Hybrid Search
+- ChromaDB
+- Groq API
+- JSON
+- Pandas
+- NumPy
+
+## Week 10 Learning Outcomes
+
+- PDF document loading and text extraction
+- Document inspection
+- Text chunking and overlap configuration
+- Embedding generation
+- Dense, keyword, and hybrid retrieval
+- Recall@K and MRR evaluation
+- RAG answer generation
+- Source citation validation
+- Fact accuracy and refusal evaluation
+- Error analysis and troubleshooting
