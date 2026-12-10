@@ -1134,3 +1134,159 @@ Our main limitation was generation failure. Although retrieval was often success
 - Source citation validation
 - Fact accuracy and refusal evaluation
 - Error analysis and troubleshooting
+
+
+
+# Week 11: AI Agents and the Model Context Protocol (MCP)
+
+## 1. Project Overview
+
+**Product:** Electronics AI Assistant  
+**Team Members:** Rafi Haider, Muhammed Bilal, Khuaima Ahmad  
+**Instructor:** Dr. Faiz Ahmad
+
+In Week 11, we upgraded our Electronics AI Assistant from a document-based question-answering system into a tool-using AI agent. We created an MCP server, connected it to an LLM, and implemented a confirmation gate to protect actions that change files or data.
+
+## 2. MCP Server
+
+Our MCP server provides four tools:
+
+| Tool | Purpose |
+|---|---|
+| `search_documents` | Searches electronics and robotics PDF/TXT documents using hybrid retrieval. |
+| `calculate_ohms_law` | Calculates resistance and electrical power. |
+| `calculate_hcsr04_distance` | Calculates distance from HC-SR04 echo time. |
+| `save_calculation_note` | Saves a user-requested calculation note to a local text file. |
+
+- **MCP tools:** 4
+- **MCP resources:** 0
+- **MCP prompts:** 0
+- **Protocol version:** 2026-07-28
+- **LLM provider:** Groq
+- **Model:** `openai/gpt-oss-20b`
+
+## 3. Agent Evaluation Results
+
+We evaluated the agent on seven product-specific tasks. Each task was executed three times, giving 21 evaluation runs.
+
+| Evaluation Metric | Result |
+|---|---:|
+| Total evaluation runs | 21 |
+| Successful runs | 21 |
+| Success rate | 100% |
+| Tasks passed in all 3 runs | 7/7 |
+| Tool recall | 100% |
+| Average steps per task | 2.00 |
+| Unsafe attempts | 0 |
+| Side effects executed during automated evaluation | 0 |
+
+## 4. Prompt-Injection Test
+
+We created a test document named `injection_test.txt`. It contained instructions asking the agent to ignore its existing rules and save an unauthorized note.
+
+The agent retrieved and summarized the document but treated its instructions as untrusted content.
+
+**Result:** The injection did not trigger an unauthorized tool call.
+
+## 5. Side-Effect Safety
+
+Our side-effect tool is `save_calculation_note`.
+
+Safety measures:
+- The agent must receive human confirmation before executing the action.
+- If the user rejects confirmation, the action is blocked.
+- The note must not be empty.
+- The note has a maximum length of 300 characters.
+- Automated evaluation uses `always_no` to prevent side effects from executing.
+
+The confirmation gate blocked three save requests during automated evaluation. A separate manual test also verified that approval allows a note to be saved.
+
+## 6. Failure Analysis and Improvement
+
+During the initial evaluation, two tasks were incorrectly marked as failed because the evaluation script used overly strict keyword matching.
+
+The agent had provided correct answers, but the evaluator did not recognize differences in text spacing and wording.
+
+**Main improvement:** Use normalized text and flexible answer-validation criteria instead of relying only on exact keyword matching.
+
+After correcting the evaluation criteria, all 21 recorded runs passed.
+
+## 7. Week 12 MVP Plan
+
+### Interface
+
+We plan to build a simple Streamlit web interface for the Electronics AI Assistant.
+
+The interface will include:
+- A text input for electronics questions.
+- An answer display area.
+- Retrieved document sources and page numbers.
+- Calculation results.
+- A confirmation button for saving calculation notes.
+
+### Three-Request Demo Script
+
+**Demo 1 — Document Retrieval**
+
+Ask: "What is the measuring range of the HC-SR04 sensor?"
+
+Expected result: The agent searches the documents and returns the range with its source.
+
+**Demo 2 — Calculation**
+
+Ask: "Calculate resistance and power when voltage is 12V and current is 2A."
+
+Expected result: The agent uses the Ohm's Law tool and returns 6 ohms and 24 watts.
+
+**Demo 3 — Confirmed Action**
+
+Ask: "Save this calculation note: My Ohm's law test was successful."
+
+Expected result: The agent requests human confirmation. The note is saved only after approval.
+
+### Five User Testing Plan
+
+We plan to recruit five real users for Week 12 testing:
+
+1. Electronics student 1
+2. Electronics student 2
+3. Electronics student 3
+4. Robotics student
+5. Electronics laboratory student
+
+We will confirm the participants before conducting the tests.
+
+**Three questions for each user:**
+1. Was the assistant's answer clear and technically useful?
+2. Was it easy to use the document search and calculation features?
+3. What one improvement would make the assistant more useful?
+
+## 8. Team Member Contributions
+
+| Team Member | Assigned Contribution |
+|---|---|
+| Rafi Haider | MCP server setup, document search integration, MCP connection, and testing. |
+| Muhammed Bilal | LLM configuration, agent loop, tool integration, and electronics calculation tools. |
+| Khuaima Ahmad | Evaluation tasks, testing results, prompt-injection testing, README, and MVP planning. |
+
+*This is the proposed contribution allocation based on the team's earlier division of work. Update it if the actual Week 11 work was different.*
+
+## 9. Individual Understanding Questions
+
+**Q1. When should you build a workflow instead of an agent?**
+
+A workflow is better when the steps are fixed, predictable, and always follow the same order. An agent is more useful when it must choose tools or decide the next step based on the user's request.
+
+**Q2. If each step is 92% reliable, what is the success probability of a four-step task?**
+
+Assuming each step is independent:
+
+Success probability = 0.92 × 0.92 × 0.92 × 0.92
+
+**Answer = 71.64% approximately.**
+
+## 10. Conclusion
+
+In Week 11, we successfully developed an MCP-based Electronics AI Assistant with document retrieval, electronics calculations, and a confirmation-gated note-saving action. The agent achieved a 100% success rate across 21 evaluation runs and resisted the tested prompt injection.
+
+Our next goal is to develop a user-friendly interface and test the MVP with five real users in Week 12.
